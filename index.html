@@ -204,6 +204,7 @@ section[data-v].on{display:block}
 <div class="sess" id="sess"></div>
 <p class="mute" style="font-size:13px;margin:8px 0 0">Times shown in your phone's time zone. Approximate forex hours.</p>
 </div>
+<div class="card" id="openCard" hidden style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Open trades</h2><span class="chip g" id="openN"></span></div><div class="ml" id="openList" style="gap:10px;margin-top:10px"></div></div>
 <div class="grid g2" style="margin-bottom:16px">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Discipline score</h2><span class="chip" id="dAvg"></span></div>
 <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div id="dBig" style="font-size:56px;font-weight:600;line-height:1">–</div><div class="mute" style="font-size:14px">out of 100 today.<br>Plan, no mistakes, habits, risk limits and journal.</div></div>
@@ -227,11 +228,12 @@ section[data-v].on{display:block}
 <label class="w2" style="grid-column:1/-1">Account<select id="cAcc"></select></label>
 <label>Account balance ($)<input id="cBal" type="number" step="any" inputmode="decimal"></label>
 <label>Risk %<input id="cRisk" type="number" step="any" inputmode="decimal"></label>
-<label>Instrument<select id="cIns"><option value="100">XAUUSD (gold)</option><option value="5000">XAGUSD (silver)</option><option value="100000">FX pair, USD quote (EURUSD, GBPUSD…)</option><option value="1">BTCUSD / crypto (1 unit)</option></select></label>
-<label>Stop distance (price)<input id="cSL" type="number" step="any" inputmode="decimal" placeholder="Gold: 5.00 = $5 move"></label>
+<label>Pair<input id="cIns" list="pairs" value="XAUUSD"></label>
+<label>Stop loss (pips)<input id="cSL" type="number" step="any" inputmode="decimal" placeholder="Gold: 50 pips = $5 move"></label>
+<label id="cPxL" hidden style="grid-column:1/-1">Current price (needed for USD/JPY-type pairs)<input id="cPx" type="number" step="any" inputmode="decimal"></label>
 <output id="cOut"><span class="mute">Enter your stop distance</span></output>
 </div>
-<p class="mute" style="font-size:13px;margin:10px 0 0">Approximate: uses standard contract sizes. Check your broker's contract size before trading.</p>
+<p class="mute" style="font-size:13px;margin:10px 0 0" id="cNote">Gold: 1 lot = 100 oz, 1 pip = $0.10 move, so 1 lot = $10 per pip and 0.1 lot = $1 per pip. Change these in Settings if your broker differs.</p>
 </div>
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Pre-market checklist</h2><span class="chip" id="ckPct">0%</span></div>
@@ -250,6 +252,15 @@ section[data-v].on{display:block}
 .seg button[aria-pressed=true][data-d=Buy]{background:var(--sky);color:var(--onacc);border-color:var(--sky)}
 .seg button[aria-pressed=true][data-d=Sell]{background:var(--pink);color:var(--onacc);border-color:var(--pink)}
 .mist{min-height:38px;font-size:14px;font-weight:500;border-radius:999px;padding:0 12px}.mist[aria-pressed=true]{background:var(--pink);color:var(--onacc);border-color:var(--pink)}
+[hidden]{display:none!important}
+.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.outs button{min-height:44px;padding:0 6px;font-size:14px}
+.outs button[aria-pressed=true]{background:var(--sky);color:var(--onacc);border-color:var(--sky)}
+.outs button[data-o=sl][aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+.outs button[data-o=be][aria-pressed=true],.outs button[data-o=partial][aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.hint{font-size:14px;color:var(--mute);background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint b{color:var(--ink)}.hint button{min-height:36px;padding:0 12px;font-size:14px}
+.oc{font-size:12px;padding:1px 8px}
 .tog{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px}.tog input{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
 .filebtn{display:inline-flex;flex-direction:row;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
@@ -292,9 +303,19 @@ section[data-v].on{display:block}
 <label>Entry<input id="fEntry" type="number" step="any" inputmode="decimal"></label>
 <label>Stop loss<input id="fSL" type="number" step="any" inputmode="decimal"></label>
 <label>Take profit<input id="fTP" type="number" step="any" inputmode="decimal"></label>
-<label>Exit price<input id="fExit" type="number" step="any" inputmode="decimal"></label>
 <label>Lot size<input id="fLot" type="number" step="any" inputmode="decimal"></label>
-<label>P&amp;L ($)<input id="fPnl" type="number" step="any" inputmode="decimal" placeholder="120 or -50"></label>
+<div class="w4 hint" id="lotHint" hidden></div>
+<div class="w4"><span class="mute" style="font-size:14px">Outcome</span><div class="outs" id="fOut" role="group" aria-label="Outcome">
+<button type="button" data-o="open">Still open</button><button type="button" data-o="tp">TP hit</button><button type="button" data-o="sl">SL hit</button><button type="button" data-o="be">Break-even</button><button type="button" data-o="partial">Partial</button><button type="button" data-o="manual">Manual close</button></div></div>
+<label class="ox" data-ox="manual">Exit price<input id="fExit" type="number" step="any" inputmode="decimal"></label>
+<label class="ox" data-ox="partial">Closed at partial (%)<input id="fPct" type="number" step="1" inputmode="numeric" value="50"></label>
+<label class="ox" data-ox="partial">Partial close price<input id="fPPx" type="number" step="any" inputmode="decimal"></label>
+<label class="ox" data-ox="partial">Rest closed at<select id="fRest"><option value="be">Break-even</option><option value="tp">Take profit</option><option value="sl">Stop loss</option><option value="manual">Other price</option></select></label>
+<label class="ox" data-ox="rest">Rest exit price<input id="fRestPx" type="number" step="any" inputmode="decimal"></label>
+<label class="ox" data-ox="closed">Fees: commission + swap ($)<input id="fFee" type="number" step="any" inputmode="decimal" placeholder="0"></label>
+<label class="ox" data-ox="closed">P&amp;L ($)<input id="fPnl" type="number" step="any" inputmode="decimal"></label>
+<label class="ox w2" data-ox="closed">Closed at (optional)<input id="fClose" type="datetime-local"></label>
+<div class="w4 hint ox" data-ox="closed" id="pnlHint"></div>
 <label class="w2">Strategy<select id="fStrat"></select></label>
 <label class="w2">Setup<input id="fSetup" list="setups" placeholder="Demand zone retest"></label>
 <label class="w2">Account<select id="fAcc"></select></label>
@@ -628,6 +649,7 @@ section[data-v].on{display:block}
 <div class="card"><h2 style="font-size:20px;margin-bottom:12px">By emotion</h2><div class="brk" id="byEmo"></div><p class="mute" style="font-size:13px;margin:12px 0 0" id="emoTip"></p></div>
 <div class="card"><h2 style="font-size:20px;margin-bottom:12px">What my mistakes cost</h2><div class="brk" id="byMist"></div></div>
 <div class="card"><h2 style="font-size:20px;margin-bottom:12px">By weekday</h2><div class="brk" id="byDay"></div></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:12px">By outcome</h2><div class="brk" id="byOut"></div></div>
 <div class="card"><h2 style="font-size:20px;margin-bottom:12px">By checklist grade</h2><div class="brk" id="byGrade"></div><p class="mute" style="font-size:13px;margin:12px 0 0">If A+ trades make the money, only take A+ trades.</p></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:20px">Discipline, last 30 days</h2><span class="chip" id="d30"></span></div><div id="dChart" style="display:flex;gap:3px;align-items:flex-end;height:120px"></div></div>
 </div>
@@ -644,6 +666,8 @@ section[data-v].on{display:block}
 <label>Default balance for calculator ($)<input id="sBal" type="number" step="any" inputmode="decimal"></label>
 <label>Default risk per trade (%)<input id="sRisk" type="number" step="any" inputmode="decimal"></label>
 <label>Daily loss limit ($)<input id="sLoss" type="number" step="any" inputmode="decimal"></label>
+<label>Gold pip size<select id="sGoldPip"><option value="0.1">0.10 (standard: 0.1 lot = $1 per pip)</option><option value="0.01">0.01 (broker calls 0.01 a pip)</option></select></label>
+<label>Gold contract (oz per 1 lot)<input id="sGoldCs" type="number" step="1" inputmode="numeric"></label>
 <label>Max trades per day<input id="sMax" type="number" step="1" inputmode="numeric"></label>
 <label>Pre-market checklist (one per line)<textarea id="sCk" style="min-height:130px"></textarea></label>
 <p class="mute" style="font-size:14px;margin:0">Each strategy's A+ checklist is on the <a href="#strategy" style="color:var(--sky)">Strategy</a> page › Edit rules.</p>
@@ -735,7 +759,7 @@ function norm(o){o=Object.assign({set:{},trades:[],habits:[],hlog:{},journal:{},
   o.sec=o.sec||{};if(!o.strat)o.strat=JSON.parse(JSON.stringify(DEF_STRAT));
   if(!Array.isArray(o.strats)||!o.strats.length){const b=JSON.parse(JSON.stringify(o.strat));b.id='s1';b.rules=String(o.set.rules||DEF_RULES.join('\n')).split('\n').map(x=>x.trim()).filter(Boolean);o.strats=[b,blankStrat('s2','Strategy 2'),blankStrat('s3','Strategy 3'),blankStrat('s4','Strategy 4')]}
   o.strats.forEach(x=>{x.rules=x.rules||[];x.sections=x.sections||blankStrat(x.id,x.name).sections;x.sit=x.sit||DEF_STRAT.sit.slice()});
-  if(!o.strats.some(x=>x.id===o.stratActive))o.stratActive=o.strats[0].id;o.set.maxL=o.set.maxL??2;return o}
+  if(!o.strats.some(x=>x.id===o.stratActive))o.stratActive=o.strats[0].id;o.set.maxL=o.set.maxL??2;o.set.goldPip=o.set.goldPip??0.1;o.set.goldCs=o.set.goldCs??100;return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=norm(o)}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save: storage is full or blocked')}}
 let saveT;function save(){S.rev=Date.now();clearTimeout(saveT);saveT=setTimeout(writeLocal,150);if(typeof queuePush==='function')queuePush()}
@@ -786,10 +810,12 @@ function renderToday(){
   todayExtras();
   calc();
 }
-function calc(){const b=num($('cBal').value),r=num($('cRisk').value),sl=num($('cSL').value),cs=Number($('cIns').value);
-  if(!b||!r||!sl){$('cOut').innerHTML='<span class="mute">Enter balance, risk % and stop distance</span>';return}
-  const risk=b*r/100,lots=risk/(Math.abs(sl)*cs);
-  $('cOut').innerHTML=`<b>${esc(fmt(lots,2))} lots</b><br><span class="mute">Risking ${esc(money(risk))} · ${esc(fmt(Math.abs(sl),5))} stop</span>`}
+function calc(){const b=num($('cBal').value),r=num($('cRisk').value),pips=Math.abs(num($('cSL').value)||0),pair=$('cIns').value.trim().toUpperCase(),needPx=/^USD[A-Z]{3}$/.test(pair);$('cPxL').hidden=!needPx;
+  const px=needPx?num($('cPx').value):1;
+  if(!b||!r||!pips||(needPx&&!px)){$('cOut').innerHTML=`<span class="mute">Enter balance, risk % and stop loss in pips${needPx?' and the current price':''}</span>`;return}
+  const pv=pipVal(pair,px),risk=b*r/100,lots=Math.floor(risk/(pips*pv)*100)/100;
+  $('cOut').innerHTML=`<b>${esc(fmt(lots,2))} lots</b><br><span class="mute">Risking ${esc(money(risk))} over ${esc(fmt(pips,1))} pips · 1 pip = ${esc(money(pv))} per lot, ${esc(money(pv*lots))} at ${esc(fmt(lots,2))} lot</span>`}
+$('cPx').addEventListener('input',calc);
 $('todayHabits').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=today();S.hlog[k]=S.hlog[k]||{};S.hlog[k][b.dataset.h]=!S.hlog[k][b.dataset.h];const wh=S.habits.find(x=>/water/i.test(x.n));if(wh&&wh.id===b.dataset.h){S.water[k]=S.hlog[k][wh.id]?8:Math.min(S.water[k]||0,7)}save();renderToday();if(S.habits.every(x=>S.hlog[k][x.id]))toast('All habits done today! 🎉')});
 $('ck').addEventListener('change',e=>{const c=e.target.dataset.c;if(c==null)return;const k=today();S.ck[k]=S.ck[k]||{};S.ck[k][c]=e.target.checked;save();renderToday()});
 $('tPlan').addEventListener('input',()=>{const k=today();S.journal[k]=Object.assign({},S.journal[k],{plan:$('tPlan').value});save()});
@@ -800,14 +826,30 @@ $('cAcc').addEventListener('input',()=>{const a=accById($('cAcc').value);if(a)$(
 let dir='Buy',editId=null,stars=0;
 function setDir(d){dir=d;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d))}
 function setStars(n){stars=n;$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${i<=n?'on':''}" aria-label="${i} of 5">★</button>`).join('')}
-function rPrev(){const t={dir,entry:num($('fEntry').value),sl:num($('fSL').value),exit:num($('fExit').value)},r=rOf(t),tp=num($('fTP').value);
-  const pl=tp!=null&&t.entry!=null&&t.sl!=null&&t.entry!==t.sl?Math.abs(tp-t.entry)/Math.abs(t.entry-t.sl):null;
-  $('rPrev').textContent=[pl!=null?`Planned 1:${fmt(pl,1)}`:'',r!=null?`Result ${sgn(r)}${fmt(r,2)}R`:''].filter(Boolean).join(' · ')}
-function resetForm(){$('tf').reset();$('fDate').value=nowLocal();$('fPair').value=S.lastPair||'XAUUSD';$('fTf').value='M15';setDir('Buy');setStars(0);setMist([]);stratOpts($('fStrat'),S.stratActive);setSck([]);imgReset();$('fBt').checked=$('fMode').value==='bt';accOpts($('fAcc'),S.set.acc,'No account');editId=null;$('fTitle').textContent='Log a trade';$('save').textContent='Save trade';$('cancel').hidden=true;rPrev()}
+let out='open';
+function effExit(){const e=num($('fEntry').value),sl=num($('fSL').value),tp=num($('fTP').value);
+  if(out==='tp')return tp;if(out==='sl')return sl;if(out==='be')return e;if(out==='manual')return num($('fExit').value);
+  if(out==='partial'){const pc=Math.min(100,Math.max(0,num($('fPct').value)??50))/100,p1=num($('fPPx').value),rs=$('fRest').value,p2=rs==='be'?e:rs==='tp'?tp:rs==='sl'?sl:num($('fRestPx').value);return p1==null||p2==null?null:pc*p1+(1-pc)*p2}return null}
+function setOut(o){out=o;document.querySelectorAll('#fOut [data-o]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===o)));
+  document.querySelectorAll('#tf .ox').forEach(x=>{const k=x.dataset.ox;x.hidden=!(k===o||(k==='closed'&&o!=='open')||(k==='rest'&&o==='partial'&&$('fRest').value==='manual'))});
+  if(o==='partial'&&!$('fPPx').value){const e=num($('fEntry').value),sl=num($('fSL').value);if(e!=null&&sl!=null)$('fPPx').value=+(e+(dir==='Sell'?-1:1)*Math.abs(e-sl)).toFixed(5)}autoPnl()}
+function autoPnl(){const x=effExit(),fee=num($('fFee').value)||0,g=pnlUsd($('fPair').value,dir,num($('fEntry').value),x,num($('fLot').value)),a=g==null?null:Math.round((g-fee)*100)/100,h=$('pnlHint'),f=$('fPnl');
+  if(out==='open'){rPrev();return}
+  if(f.dataset.man!=='1'){f.value=a==null?'':a}
+  h.innerHTML=a==null?'Add entry, lot and the exit to calculate P&amp;L, or type it from your broker.':f.dataset.man==='1'&&num(f.value)!==a?`Your figure is used. Calculated: <b>${esc(sgn(a)+money(a))}</b> <button type="button" id="pnlAuto">Use calculated</button>`:`Calculated from lot, pips and fees. Type your broker's exact P&amp;L to override.`;rPrev()}
+function lotHint(){const e=num($('fEntry').value),sl=num($('fSL').value),pair=$('fPair').value,h=$('lotHint');if(e==null||sl==null||e===sl||$('fBt').checked){h.hidden=true;return}
+  const a=accById($('fAcc').value),bal=a?accStats(a).balance:num(S.set.bal),rp=num(S.set.risk)||1,pips=pipsBetween(pair,e,sl),pv=pipVal(pair,e),lot=bal&&pv?bal*rp/100/(pips*pv):null,cur=num($('fLot').value);
+  h.hidden=false;h.innerHTML=`<span>Stop <b>${esc(fmt(pips,1))} pips</b> · 1 pip = <b>${esc(money(pv))}</b> per 1 lot${cur?` · at ${esc(cur)} lot: <b>${esc(money(pv*cur))}/pip</b>, risk <b>${esc(money(pv*cur*pips))}</b>`:''}</span>${lot?`<span>For ${esc(rp)}% (${esc(money(bal*rp/100))}): <b>${esc(fmt(Math.floor(lot*100)/100,2))} lots</b></span><button type="button" id="lotUse">Use ${esc(fmt(Math.floor(lot*100)/100,2))}</button>`:''}`}
+function rPrev(){const pair=$('fPair').value,e=num($('fEntry').value),sl=num($('fSL').value),tp=num($('fTP').value),x=effExit(),t={dir,entry:e,sl,exit:x},r=rOf(t);
+  const pl=tp!=null&&e!=null&&sl!=null&&e!==sl?Math.abs(tp-e)/Math.abs(e-sl):null,pp=x!=null&&e!=null?(x-e)*(dir==='Sell'?-1:1)/pipSize(pair):null;
+  $('rPrev').textContent=[e!=null&&sl!=null?`SL ${fmt(pipsBetween(pair,e,sl),1)} pips`:'',e!=null&&tp!=null?`TP ${fmt(pipsBetween(pair,e,tp),1)} pips`:'',pl!=null?`Planned 1:${fmt(pl,1)}`:'',out==='open'?'Trade open':r!=null?`Result ${sgn(r)}${fmt(r,2)}R · ${sgn(pp)}${fmt(pp,1)} pips`:''].filter(Boolean).join(' · ');lotHint()}
+function resetForm(){$('tf').reset();$('fDate').value=nowLocal();$('fPair').value=S.lastPair||'XAUUSD';$('fTf').value='M15';setDir('Buy');setStars(0);setMist([]);stratOpts($('fStrat'),S.stratActive);setSck([]);imgReset();$('fBt').checked=$('fMode').value==='bt';accOpts($('fAcc'),S.set.acc,'No account');editId=null;$('fPnl').dataset.man='';setOut('open');$('fTitle').textContent='Log a trade';$('save').textContent='Save trade';$('cancel').hidden=true;rPrev()}
 function fill(t){editId=t.id;$('fDate').value=t.date;$('fPair').value=t.pair;$('fSess').value=t.sess;$('fTf').value=t.tf||'M15';setDir(t.dir);setStars(t.q||0);
-  for(const[k,i]of[['entry','fEntry'],['sl','fSL'],['tp','fTP'],['exit','fExit'],['lot','fLot'],['pnl','fPnl']])$(i).value=t[k]??'';
+  for(const[k,i]of[['entry','fEntry'],['sl','fSL'],['tp','fTP'],['exit','fExit'],['lot','fLot'],['pnl','fPnl'],['pct','fPct'],['ppx','fPPx'],['restPx','fRestPx'],['fee','fFee'],['close','fClose']])$(i).value=t[k]??'';
+  if(t.pct==null)$('fPct').value=50;$('fRest').value=t.rest||'be';const o0=t.out||(t.exit==null&&t.pnl==null?'open':'manual');
+  {const sv=out;out=o0;const x=effExit(),a=pnlUsd(t.pair,t.dir,t.entry,x,t.lot);out=sv;$('fPnl').dataset.man=t.pnl!=null&&(a==null||Math.abs(a-(t.fee||0)-t.pnl)>.01)?'1':''}
   $('fSetup').value=t.setup||'';accOpts($('fAcc'),t.acc||'','No account');setMist(t.mist||[]);stratOpts($('fStrat'),stratOf(t));setSck(t.ck||[]);$('fBt').checked=!!t.bt;imgReset();for(const k in SLOT){const sl=SLOT[k];if(t[sl.flag])imgGet(sl.key(t.id)).then(b=>{if(b&&editId===t.id){$(sl.prev).src=URL.createObjectURL(b);$(sl.prev).hidden=false;$(sl.del).hidden=false}})}$('fEmo').value=t.emo;$('fPlan').value=t.plan;$('fLink').value=t.link||'';$('fNote').value=t.note||'';
-  $('fTitle').textContent='Edit trade';$('save').textContent='Update trade';$('cancel').hidden=false;rPrev();$('tf').scrollIntoView({behavior:'smooth',block:'start'})}
+  setOut(o0);$('fTitle').textContent='Edit trade';$('save').textContent='Update trade';$('cancel').hidden=false;rPrev();$('tf').scrollIntoView({behavior:'smooth',block:'start'})}
 function renderTrades(){
   const q=$('q').value.trim().toLowerCase(),r=$('fRes').value;
   accOpts($('fAccF'),$('fAccF').value,'All accounts',true);stratOpts($('fStratF'),$('fStratF').value,true);accOpts($('fAcc'),$('fAcc').value||(editId?'':S.set.acc),'No account');
@@ -817,22 +859,28 @@ function renderTrades(){
   $('tl').innerHTML=list.length?list.map(t=>{const R=rOf(t),res=resOf(t),lk=/^https:\/\//.test(t.link||'')?`<a href="${esc(t.link)}" target="_blank" rel="noopener" style="color:var(--sky)">Open chart ↗</a>`:'';
     return `<div class="tr"><div class="side ${t.dir==='Buy'?'b':'s'}">${t.dir==='Buy'?'BUY':'SELL'}</div>
     <div><b>${esc(t.pair)}</b> <span class="mute" style="font-size:14px">· ${esc(stratName(stratOf(t)))} · ${esc(t.setup||'No setup')}</span><div class="meta">${esc(pd(t.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} ${esc(t.date.slice(11,16))} · ${esc(t.sess)} · ${esc(t.tf||'')} ${t.acc&&accById(t.acc)?'· '+esc(accById(t.acc).name):''} ${t.plan==='No'?'· <span class="loss">plan broken</span>':''}${(t.mist||[]).length?' · <span class="loss">'+esc(t.mist.join(', '))+'</span>':''}${t.grade?' <span class="chip '+(/A/.test(t.grade)?'gA':'')+'" style="font-size:12px;padding:1px 8px">'+esc(t.grade)+'</span>':''}${t.bt?' <span class="chip" style="font-size:12px;padding:1px 8px">Backtest</span>':''}</div></div>
-    <div class="res"><b class="${cls(res)}">${t.pnl!=null?esc(sgn(t.pnl)+money(t.pnl)):'–'}</b><span class="mute" style="font-size:13px">${R==null?'':esc(sgn(R)+fmt(R,2)+'R')}</span></div>
+    <div class="res"><b class="${cls(res)}">${t.out==='open'?'<span class="chip g oc">OPEN</span>':t.pnl!=null?esc(sgn(t.pnl)+money(t.pnl)):'–'}</b><span class="mute" style="font-size:13px">${t.out&&t.out!=='open'?esc(OUTL[t.out])+' · ':''}${R==null?'':esc(sgn(R)+fmt(R,2)+'R')}${pipsOf(t)!=null?' · '+esc(sgn(pipsOf(t))+fmt(pipsOf(t),1))+' pips':''}</span></div>
     <details><summary>Details</summary><div class="mute">Entry ${esc(fmt(t.entry,5))} · SL ${esc(fmt(t.sl,5))} · TP ${esc(fmt(t.tp,5))} · Exit ${esc(fmt(t.exit,5))} · ${esc(fmt(t.lot,2))} lots · ${esc(t.emo)} · ${'★'.repeat(t.q||0)}</div>${t.note?`<p style="white-space:pre-line;margin:6px 0">${esc(t.note)}</p>`:''}${lk}${t.img||t.img2?`<div><button type="button" data-img="${esc(t.id)}" style="margin-top:8px">Show screenshots</button></div>`:''}${(t.ck||[]).length?`<div class="mute" style="margin-top:6px">Checklist: ${esc(t.ck.length)} of ${esc(rulesOf(stratOf(t)).length)} rules met</div>`:''}
     <div class="act"><button data-e="${esc(t.id)}">Edit</button><button data-x="${esc(t.id)}" class="danger">Delete</button></div></details></div>`}).join(''):`<div class="card mute" style="text-align:center">No trades here yet. Log your first one above.</div>`}
 $('tf').addEventListener('submit',e=>{e.preventDefault();
   const was=S.trades.find(x=>x.id===editId);
   const t={id:editId||uid(),date:$('fDate').value||nowLocal(),pair:$('fPair').value.trim().toUpperCase(),dir,sess:$('fSess').value,tf:$('fTf').value,
-    entry:num($('fEntry').value),sl:num($('fSL').value),tp:num($('fTP').value),exit:num($('fExit').value),lot:num($('fLot').value),pnl:num($('fPnl').value),
+    entry:num($('fEntry').value),sl:num($('fSL').value),tp:num($('fTP').value),exit:null,lot:num($('fLot').value),pnl:null,out:(out==='open'&&$('fPnl').value!=='')?'manual':out,pct:num($('fPct').value),ppx:num($('fPPx').value),rest:$('fRest').value,restPx:num($('fRestPx').value),fee:num($('fFee').value),close:$('fClose').value,
     setup:$('fSetup').value.trim(),strat:$('fStrat').value,acc:$('fAcc').value,bt:$('fBt').checked,ck:[...sck],grade:gradeOf(),img:was?was.img:0,imgUp:was?was.imgUp:0,img2:was?was.img2:0,img2Up:was?was.img2Up:0,lesson:was?was.lesson||'':'',mist:[...mist],emo:$('fEmo').value,plan:$('fPlan').value,q:stars,link:$('fLink').value.trim(),note:$('fNote').value.trim()};
+  if(t.out!=='open'){const sv=out;out=t.out;t.exit=effExit();out=sv;t.pnl=num($('fPnl').value);if(t.exit==null&&t.out==='manual'&&t.pnl==null){toast('Add the exit price or P&L');return}}
   applyImgs(t);
   const i=S.trades.findIndex(x=>x.id===t.id);i<0?S.trades.push(t):S.trades[i]=t;S.lastPair=t.pair;
   S.set.acc=t.acc;
   save();toast(editId?'Trade updated':'Trade saved ✓');resetForm();renderTrades()});
 $('cancel').onclick=resetForm;
+$('fOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
+['fEntry','fSL','fTP','fExit','fLot','fPct','fPPx','fRestPx','fFee','fPair','fAcc'].forEach(i=>$(i).addEventListener('input',autoPnl));
+$('fRest').addEventListener('input',()=>setOut(out));
+$('fPnl').addEventListener('input',()=>{$('fPnl').dataset.man=$('fPnl').value===''?'':'1';autoPnl()});
+$('tf').addEventListener('click',e=>{if(e.target.id==='pnlAuto'){$('fPnl').dataset.man='';autoPnl()}if(e.target.id==='lotUse'){$('fLot').value=e.target.textContent.replace(/[^0-9.]/g,'');autoPnl();riskCheck()}});
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setDir(b.dataset.d);rPrev()});
 $('stars').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setStars(+b.dataset.s===stars?0:+b.dataset.s)});
-['fEntry','fSL','fTP','fExit'].forEach(i=>$(i).addEventListener('input',rPrev));
+
 $('fMode').addEventListener('input',()=>{if(!editId)$('fBt').checked=$('fMode').value==='bt';riskCheck()});
 $('fStrat').addEventListener('input',()=>{setSck([]);riskCheck()});
 ['fPer','fRes','q','fAccF','fMode','fStratF'].forEach(i=>$(i).addEventListener('input',renderTrades));
@@ -894,6 +942,7 @@ function renderStats(){
     ['Avg R',s.avgR==null?'–':fmt(s.avgR,2)+'R',cls(s.avgR)],['Profit factor',s.pf==null?'–':fmt(s.pf,2),''],['Plan kept',s.plan==null?'–':Math.round(s.plan*100)+'%',''],['Best / worst',`${money(s.best)} / ${money(s.worst)}`,'']];
   $('sK').innerHTML=K.map(([l,v,c])=>`<div><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   eq($('sEq'),list,220);
+  brk($('byOut'),list.filter(t=>t.out!=='open').map(t=>Object.assign({},t,{ol:OUTL[t.out]||'Logged'})),'ol');
   brk($('byStrat'),list.map(t=>Object.assign({},t,{sn:stratName(stratOf(t))})),'sn');brk($('bySetup'),list,'setup');brk($('bySess'),list,'sess');brk($('byPair'),list,'pair');const em=brk($('byEmo'),list,'emo');
   const bad=['FOMO','Revenge','Greedy','Fear'].filter(k=>em[k]&&em[k].p<0);
   const mg={};list.forEach(t=>(t.mist||[]).forEach(m=>{mg[m]=mg[m]||[];mg[m].push(t)}));
@@ -914,8 +963,8 @@ function renderStats(){
 $('sPer').addEventListener('input',renderStats);$('sAcc').addEventListener('input',renderStats);$('sMode').addEventListener('input',renderStats);$('cPrev').onclick=()=>{cOff--;renderStats()};$('cNext').onclick=()=>{if(cOff<0){cOff++;renderStats()}};
 
 /* ---------- SETTINGS ---------- */
-function renderSettings(){renderSec();$('sName').value=S.set.name||'';$('sBal').value=S.set.bal??'';$('sRisk').value=S.set.risk??'';$('sLoss').value=S.set.loss??'';$('sMax').value=S.set.max??'';$('sCk').value=S.set.ck||''}
-[['sName','name'],['sBal','bal'],['sRisk','risk'],['sLoss','loss'],['sMax','max'],['sCk','ck']].forEach(([i,k])=>$(i).addEventListener('input',()=>{S.set[k]=$(i).value;save()}));
+function renderSettings(){renderSec();$('sName').value=S.set.name||'';$('sBal').value=S.set.bal??'';$('sRisk').value=S.set.risk??'';$('sLoss').value=S.set.loss??'';$('sMax').value=S.set.max??'';$('sGoldPip').value=String(S.set.goldPip??0.1);$('sGoldCs').value=S.set.goldCs??100;$('sCk').value=S.set.ck||''}
+[['sGoldPip','goldPip'],['sGoldCs','goldCs'],['sName','name'],['sBal','bal'],['sRisk','risk'],['sLoss','loss'],['sMax','max'],['sCk','ck']].forEach(([i,k])=>$(i).addEventListener('input',()=>{S.set[k]=$(i).value;save()}));
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('bDl').onclick=()=>{dl(`trader-desk-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');$('bMsg').textContent='Backup downloaded. Keep it somewhere safe, like Google Drive.'};
 $('bCsv').onclick=()=>{const c=['date','pair','dir','sess','tf','setup','entry','sl','tp','exit','lot','pnl','plan','emo','q','note','link'];
@@ -928,6 +977,13 @@ $('bClr').onclick=()=>{const b=$('bClr');if(b.dataset.c!=='1'){b.dataset.c='1';b
 
 
 /* ---------- FEATURES v4 ---------- */
+function renderOpen(){const L=S.trades.filter(t=>t.out==='open'&&!t.bt).sort((a,b)=>a.date<b.date?-1:1);$('openCard').hidden=!L.length;$('openN').textContent=L.length+' open';
+  $('openList').innerHTML=L.map(t=>{const rt=t.tp!=null&&t.sl!=null&&t.entry!=null?Math.abs(t.tp-t.entry)/Math.abs(t.entry-t.sl):null;return `<div class="it" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(t.pair)} <span class="${t.dir==='Buy'?'win':'loss'}">${esc(t.dir.toUpperCase())}</span></b> <span class="mute" style="font-size:13px">${esc(t.lot??'–')} lot · entry ${esc(fmt(t.entry,5))} · SL ${esc(fmt(t.sl,5))} · TP ${esc(fmt(t.tp,5))}</span></span><span class="mute" style="font-size:13px">${esc(stratName(stratOf(t)))}${rt?' · 1:'+esc(fmt(rt,1)):''}</span></div>
+   <div class="outs" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button type="button" data-q="tp" data-qi="${esc(t.id)}">TP hit</button><button type="button" data-q="sl" data-qi="${esc(t.id)}">SL hit</button><button type="button" data-q="be" data-qi="${esc(t.id)}">Break-even</button><button type="button" data-q="edit" data-qi="${esc(t.id)}">Other…</button></div></div>`}).join('')}
+$('openList').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const t=S.trades.find(x=>x.id===b.dataset.qi);if(!t)return;const q=b.dataset.q;
+  if(q==='edit'){location.hash='trades';setTimeout(()=>fill(t),80);return}
+  const x=q==='tp'?t.tp:q==='sl'?t.sl:t.entry;if(x==null){location.hash='trades';setTimeout(()=>fill(t),80);toast('Add the price first');return}
+  t.out=q;t.exit=x;const g=pnlUsd(t.pair,t.dir,t.entry,x,t.lot);t.pnl=g==null?null:Math.round((g-(t.fee||0))*100)/100;t.close=nowLocal();save();toast(`${OUTL[q]}: ${t.pnl==null?'add the P&L in Trades':sgn(t.pnl)+money(t.pnl)}`);renderToday()});
 const LT=()=>S.trades.filter(t=>!t.bt);
 const stratById=id=>S.strats.find(x=>x.id===id);
 const stratOf=t=>t.strat&&stratById(t.strat)?t.strat:S.strats[0].id;
@@ -968,8 +1024,14 @@ function uploadPending(){S.trades.forEach(t=>{if(t.img&&!t.imgUp)imgUpload(t.id)
 $('viewer').addEventListener('click',()=>{$('viewer').hidden=true});addEventListener('keydown',e=>{if(e.key==='Escape')$('viewer').hidden=true});
 
 /* risk check before a trade */
-function csOf(p){p=(p||'').toUpperCase();if(/XAU|GOLD/.test(p))return 100;if(/XAG|SILVER/.test(p))return 5000;if(/BTC|ETH|SOL|XRP|LTC|ADA|DOGE/.test(p))return 1;if(/US30|NAS|NDX|SPX|US500|US100|GER|DAX|UK100|JP225|DJ/.test(p))return 1;return 100000}
+function csOf(p){p=(p||'').toUpperCase();if(/XAU|GOLD/.test(p))return num(S.set.goldCs)||100;if(/XAG|SILVER/.test(p))return 5000;if(/BTC|ETH|SOL|XRP|LTC|ADA|DOGE/.test(p))return 1;if(/US30|NAS|NDX|SPX|US500|US100|GER|DAX|UK100|JP225|DJ30|DJI\b/.test(p))return 1;return 100000}
 function riskUsd(p,e,sl,lot){p=(p||'').toUpperCase();let v=Math.abs(e-sl)*lot*csOf(p);if(/^USD[A-Z]{3}$/.test(p)&&e)v=v/e;return v}
+function pipSize(p){p=(p||'').toUpperCase();if(/XAU|GOLD/.test(p))return num(S.set.goldPip)||0.1;if(/XAG|SILVER/.test(p))return .01;if(/JPY/.test(p))return .01;if(/BTC|ETH|SOL|LTC|US30|NAS|NDX|SPX|US500|US100|GER|DAX|UK100|JP225|DJ30|DJI\b/.test(p))return 1;return .0001}
+const pipVal=(p,px)=>riskUsd(p,px||1,(px||1)-pipSize(p),1);
+const pipsBetween=(p,a,b)=>Math.abs(a-b)/pipSize(p);
+function pnlUsd(p,dir,e,x,lot){if(e==null||x==null||!lot)return null;p=(p||'').toUpperCase();let v=(x-e)*(dir==='Sell'?-1:1)*lot*csOf(p);if(/^USD[A-Z]{3}$/.test(p)&&x)v=v/x;return v}
+const pipsOf=t=>t.entry==null||t.exit==null?null:(t.exit-t.entry)*(t.dir==='Sell'?-1:1)/pipSize(t.pair);
+const OUTL={open:'Still open',tp:'TP hit',sl:'SL hit',be:'Break-even',partial:'Partial',manual:'Manual close'};
 function newsNear(dt){const k=dt.slice(0,10),m=+dt.slice(11,13)*60+ +dt.slice(14,16);return(S.news[k]||[]).find(n=>n.imp==='High'&&Math.abs((+n.tm.slice(0,2)*60+ +n.tm.slice(3,5))-m)<=15)}
 function riskCheck(){const box=$('riskBox'),e=num($('fEntry').value),sl=num($('fSL').value),lot=num($('fLot').value),pair=$('fPair').value,a=accById($('fAcc').value),bt=$('fBt').checked;
   const nw=!bt&&$('fDate').value?newsNear($('fDate').value):null;
@@ -1187,14 +1249,14 @@ const ST=()=>stratById(S.stratActive)||S.strats[0];
 function secItems(id){const x=ST().sections.find(z=>z.id===id);return x?x.items:[]}
 function stPlan(){const e=num($('stEntry').value),sl=num($('stSL').value),tp=num($('stTP').value),pair=$('stPair').value,a=accById($('stAcc').value),xs=a?accStats(a):null,bal=xs?xs.balance:num(S.set.bal),rp=num(S.set.risk)||1;
   if(e==null||sl==null||e===sl)return null;const per=riskUsd(pair,e,sl,1),riskD=bal?bal*rp/100:null,lots=riskD&&per?riskD/per:null,d=Math.abs(e-sl),sg=stDir==='Buy'?1:-1,wrong=stDir==='Buy'?sl>=e:sl<=e;
-  const rr=tp!=null?((tp-e)*sg)/d:null;return{e,sl,tp,pair,a,xs,bal,rp,per,riskD,lots,d,sg,rr,wrong,one:e+sg*d,two:e+sg*2*d}}
+  const rr=tp!=null?((tp-e)*sg)/d:null;return{e,sl,tp,pair,a,xs,bal,rp,per,riskD,lots,d,sg,rr,wrong,one:e+sg*d,two:e+sg*2*d,pips:pipsBetween(pair,e,sl),pv:pipVal(pair,e)}}
 function renderStratCheck(){accOpts($('stAcc'),$('stAcc').value||S.set.acc,'No account');
   const R=ST().rules,H=secItems('no'),p=stPlan(),pf=v=>fmt(v,v>=100?2:5);
   $('stRules').innerHTML=R.map((r,i)=>`<label><input type="checkbox" data-sr="${i}" ${stTicks.has(i)?'checked':''}><span>${esc(r)}</span></label>`).join('')||'<div class="mute">Add your checklist rules in Settings.</div>';
   $('stHard').innerHTML=H.map((r,i)=>`<label><input type="checkbox" data-sh="${i}" ${stHard.has(i)?'checked':''}><span>${esc(r)}</span></label>`).join('');
   stUpdate()}
 function stUpdate(){const R=ST().rules,p=stPlan(),pf=v=>fmt(v,v>=100?2:5),min=num(ST().minRR)||2;
-  $('stOut').innerHTML=p?[[p.wrong?'Check stop side':'1R distance',p.wrong?'Stop is on the wrong side':fmt(p.d,p.d>=1?2:5)],['Risk-to-reward',p.rr==null?'Add target':'1 : '+fmt(p.rr,2)],['Lot size ('+p.rp+'%)',p.lots==null?'–':fmt(p.lots,2)],['Risk in $',p.riskD==null?'–':money(p.riskD)],['At +1R close 50%',pf(p.one)],['Then stop to',pf(p.e)+' (break-even)']].map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(''):'<div style="grid-column:1/-1" class="mute">Enter entry and stop loss to see lot size, R:R and your partial plan.</div>';
+  $('stOut').innerHTML=p?[[p.wrong?'Check stop side':'Stop loss',p.wrong?'Stop is on the wrong side':fmt(p.pips,1)+' pips'],['1 pip at this lot',p.lots==null?'–':money(p.pv*Math.floor(p.lots*100)/100)],['Risk-to-reward',p.rr==null?'Add target':'1 : '+fmt(p.rr,2)],['Lot size ('+p.rp+'%)',p.lots==null?'–':fmt(Math.floor(p.lots*100)/100,2)],['Risk in $',p.riskD==null?'–':money(p.riskD)],['At +1R close 50%',pf(p.one)],['Then stop to',pf(p.e)+' (break-even)']].map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(''):'<div style="grid-column:1/-1" class="mute">Enter entry and stop loss to see lot size, R:R and your partial plan.</div>';
   const A=[],add=(lv,t)=>A.push([lv,t]);
   const now=nowLocal(),nw=newsNear(now);nw?add('no',`Red news: ${nw.ev} at ${nw.tm}. Inside the 15-minute window.`):add('ok','No red news within 15 minutes.');
   const td=LT().filter(t=>t.date.slice(0,10)===today()).sort((a,b)=>a.date<b.date?-1:1),mx=num(S.set.max),ml=num(S.set.maxL)||0;
@@ -1297,7 +1359,7 @@ function todayExtras(){
   const act=S.accounts.filter(a=>a.status==='Active');
   $('todayAcc').innerHTML=act.length?act.map(a=>{const s=accStats(a);let extra='';if(a.type==='Funded'&&s.dl){const left=s.dayLeft;extra=`<span class="${left<=s.dl*.3?'loss':'mute'}" style="font-size:13px">Daily loss left ${esc(money(Math.max(0,left)))}</span>`}const ina=num(a.ina)||0;if(a.type==='Funded'&&ina&&ina-s.idle<=14)extra+=`<br><span class="loss" style="font-size:13px">Trade within ${esc(Math.max(0,ina-s.idle))} days (inactivity rule)</span>`;
     return `<a class="it" href="#accounts" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>${esc(a.name)}</b><br>${extra||`<span class="mute" style="font-size:13px">${esc(a.type)}</span>`}</span><span style="text-align:right"><b>${esc(money(s.balance))}</b><br><span class="${cls(s.td)}" style="font-size:13px">today ${esc(sgn(s.td)+money(s.td))}</span></span></a>`}).join(''):'<div class="mute">Add your funded and personal accounts in Accounts.</div>';
-  renderDisc();renderNews();
+  renderOpen();renderDisc();renderNews();
   $('todayTgt').innerHTML=targetBars(wk)||'<div class="mute">Set this week\'s targets in Plan.</div>';
   const k=today(),g=S.water[k]||0;$('water').innerHTML=[...Array(8)].map((_,i)=>`<button type="button" data-w="${i+1}" aria-pressed="${i<g}" aria-label="${i+1} glasses"></button>`).join('');$('wCount').textContent=`${(g*.25).toFixed(2).replace(/0$/,'')} / 2 L`;
   tShow();
