@@ -126,6 +126,7 @@ section[data-v].on{display:block}
 <a href="#strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Strategy</a>
 <a href="#trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/><rect x="4" y="8" width="6" height="8" rx="1"/><rect x="14" y="6" width="6" height="7" rx="1"/></svg>Trades</a>
 <a href="#dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</a>
+<a href="#calc" class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v4M8 19h.01M12 19h.01"/></svg>Lot calculator</a>
 <a href="#replay" class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/></svg>Weekly replay</a>
 <a href="#edge" class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>Edge</a>
 <a href="#plan" class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/></svg>Plan</a>
@@ -220,21 +221,7 @@ section[data-v].on{display:block}
 <h2 style="font-size:20px;margin-top:18px">Focus timer</h2><div class="timer" id="tmr" aria-live="polite">25:00</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="tGo">Start</button><button data-tm="25">25 min</button><button data-tm="50">50 min</button><button data-tm="5">5 min break</button></div></div>
 </div>
-<div class="grid g2">
-<div class="card">
-<h2 style="font-size:20px">Position size calculator</h2>
-<p class="mute" style="margin:4px 0 12px;font-size:14px">How many lots to risk exactly what you planned.</p>
-<div class="calc">
-<label class="w2" style="grid-column:1/-1">Account<select id="cAcc"></select></label>
-<label>Account balance ($)<input id="cBal" type="number" step="any" inputmode="decimal"></label>
-<label>Risk %<input id="cRisk" type="number" step="any" inputmode="decimal"></label>
-<label>Pair<input id="cIns" list="pairs" value="XAUUSD"></label>
-<label>Stop loss (pips)<input id="cSL" type="number" step="any" inputmode="decimal" placeholder="Gold: 50 pips = $5 move"></label>
-<label id="cPxL" hidden style="grid-column:1/-1">Current price (needed for USD/JPY-type pairs)<input id="cPx" type="number" step="any" inputmode="decimal"></label>
-<output id="cOut"><span class="mute">Enter your stop distance</span></output>
-</div>
-<p class="mute" style="font-size:13px;margin:10px 0 0" id="cNote">Gold: 1 lot = 100 oz, 1 pip = $0.10 move, so 1 lot = $10 per pip and 0.1 lot = $1 per pip. Change these in Settings if your broker differs.</p>
-</div>
+<div class="grid">
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Pre-market checklist</h2><span class="chip" id="ckPct">0%</span></div>
 <div class="ck" id="ck"></div>
@@ -264,7 +251,10 @@ section[data-v].on{display:block}
 .tog{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px}.tog input{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
 .filebtn{display:inline-flex;flex-direction:row;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-.shot{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.shot.armed,.ph2.armed{outline:2px dashed var(--gold);outline-offset:2px}
+.shot.dropover,.ph2.dropover{outline:2px solid var(--sky);outline-offset:2px}
+.pzh{font-size:12px;color:var(--mute)}.shot.armed .pzh{color:var(--gold);font-weight:700}
+.shot{cursor:pointer;background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .shot img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:8px}
 #riskBox{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;border:1px solid var(--line);background:var(--bg)}
 #riskBox.ok{border-color:var(--sky)}#riskBox.warn{border-color:var(--gold)}#riskBox.bad{border-color:var(--pink);background:rgba(var(--pink-rgb),.1)}
@@ -326,8 +316,8 @@ section[data-v].on{display:block}
 <div class="w4"><span class="mute" style="font-size:14px">Mistakes (if any)</span><div id="mist" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
 <div class="w4"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mute" style="font-size:14px">Strategy checklist</span><span class="chip" id="grade">Not checked</span></div><div class="ck" id="sck" style="margin-top:6px"></div></div>
 <div class="w4"><span class="mute" style="font-size:14px">Chart screenshots</span><div class="shots">
-<div class="shot"><b>Before (setup)</b><img id="fPrevA" alt="Before screenshot preview" hidden><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="filebtn">Add<input type="file" id="fImgA" accept="image/*" hidden></label><button type="button" id="fDelA" hidden>Remove</button></div></div>
-<div class="shot"><b>After (result)</b><img id="fPrevB" alt="After screenshot preview" hidden><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="filebtn">Add<input type="file" id="fImgB" accept="image/*" hidden></label><button type="button" id="fDelB" hidden>Remove</button></div></div>
+<div class="shot" data-pz="a" tabindex="0" aria-label="Before screenshot: click, then press Ctrl+V to paste"><b>Before (setup)</b><span class="pzh">Click here, then Ctrl+V</span><img id="fPrevA" alt="Before screenshot preview" hidden><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="filebtn">Add<input type="file" id="fImgA" accept="image/*" hidden></label><button type="button" id="fDelA" hidden>Remove</button></div></div>
+<div class="shot" data-pz="b" tabindex="0" aria-label="After screenshot: click, then press Ctrl+V to paste"><b>After (result)</b><span class="pzh">Click here, then Ctrl+V</span><img id="fPrevB" alt="After screenshot preview" hidden><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="filebtn">Add<input type="file" id="fImgB" accept="image/*" hidden></label><button type="button" id="fDelB" hidden>Remove</button></div></div>
 </div></div>
 <label class="w4">Chart link<input id="fLink" type="url" placeholder="https://www.tradingview.com/x/…"></label>
 <label class="w4">Notes / lesson<textarea id="fNote" placeholder="Why I took it · what I'd do differently"></textarea></label>
@@ -345,6 +335,41 @@ section[data-v].on{display:block}
 <input id="q" type="search" placeholder="Search pair, setup, notes" aria-label="Search trades">
 </div>
 <div class="tl" id="tl"></div>
+</section>
+
+<!-- LOT CALCULATOR -->
+<style>
+.lc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.lc .w2{grid-column:1/-1}
+.lcres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lcres div{background:var(--bg);border-radius:14px;padding:12px 14px}.lcres b{display:block;font-size:24px;line-height:1.15}.lcres span{font-size:13px;color:var(--mute)}
+.lcbig{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:2px solid var(--gold)!important}
+.lcbig b{font-size:44px!important;color:var(--gold)}
+.qt{width:100%;border-collapse:collapse;font-size:15px}.qt th,.qt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.qt th:first-child,.qt td:first-child{text-align:left}.qt th{color:var(--mute);font-weight:600;font-size:13px}
+.qt tr.on td{color:var(--gold);font-weight:700}
+</style>
+<section data-v="calc">
+<div class="ph"><div><div class="mute">Before every trade</div><h1>Lot size calculator</h1></div></div>
+<div class="grid g2">
+<div class="card"><h2 style="font-size:20px;margin-bottom:12px">Your trade</h2>
+<form class="lc" autocomplete="off" onsubmit="return false">
+<label class="w2">Account<select id="cAcc"></select></label>
+<label>Balance ($)<input id="cBal" type="number" step="any" inputmode="decimal"></label>
+<label>Pair<input id="cIns" list="pairs" value="XAUUSD"></label>
+<label>Risk as<select id="cMode"><option value="pct">% of balance</option><option value="usd">Fixed $</option></select></label>
+<label><span id="cRiskL">Risk %</span><input id="cRisk" type="number" step="any" inputmode="decimal"></label>
+<label>Stop loss (pips)<input id="cSL" type="number" step="any" inputmode="decimal" placeholder="Gold: 50 pips = $5 move"></label>
+<label>Target (pips, optional)<input id="cTP" type="number" step="any" inputmode="decimal"></label>
+<div class="w2 mute" style="font-size:13px">Or enter prices and the pips fill in:</div>
+<label>Entry price<input id="cE" type="number" step="any" inputmode="decimal"></label>
+<label>Stop price<input id="cS" type="number" step="any" inputmode="decimal"></label>
+<label id="cPxL" hidden class="w2">Current price (needed for USD/JPY-type pairs)<input id="cPx" type="number" step="any" inputmode="decimal"></label>
+</form></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:12px">Result</h2><div class="lcres" id="cOut"></div>
+<div id="cRoom" style="margin-top:12px"></div>
+<p class="mute" style="font-size:13px;margin:12px 0 0" id="cNote"></p></div>
+</div>
+<div class="card" style="margin-top:16px"><h2 style="font-size:20px">Quick table</h2><p class="mute" style="font-size:14px;margin:4px 0 10px">Lots for common stop sizes at your risk.</p><div class="scroll"><table class="qt"><thead><tr><th>Stop (pips)</th><th>Lots</th><th>$ per pip</th><th>Risk $</th><th>At 1:2 you make</th></tr></thead><tbody id="cQT"></tbody></table></div></div>
 </section>
 
 <!-- STRATEGY -->
@@ -806,21 +831,33 @@ function renderToday(){
   $('ck').innerHTML=items.map((x,i)=>`<label><input type="checkbox" data-c="${i}" ${ck[i]?'checked':''}>${esc(x)}</label>`).join('');
   $('ckPct').textContent=items.length?Math.round(items.filter((x,i)=>ck[i]).length/items.length*100)+'%':'0%';
   if(document.activeElement!==$('tPlan'))$('tPlan').value=(S.journal[today()]||{}).plan||'';
-  accOpts($('cAcc'),$('cAcc').value||S.set.acc,'Manual balance');if(document.activeElement!==$('cBal'))$('cBal').value=$('cAcc').value&&accById($('cAcc').value)?Math.round(accStats(accById($('cAcc').value)).balance*100)/100:(S.set.bal??'');if(document.activeElement!==$('cRisk'))$('cRisk').value=S.set.risk??'';
   todayExtras();
-  calc();
 }
-function calc(){const b=num($('cBal').value),r=num($('cRisk').value),pips=Math.abs(num($('cSL').value)||0),pair=$('cIns').value.trim().toUpperCase(),needPx=/^USD[A-Z]{3}$/.test(pair);$('cPxL').hidden=!needPx;
-  const px=needPx?num($('cPx').value):1;
-  if(!b||!r||!pips||(needPx&&!px)){$('cOut').innerHTML=`<span class="mute">Enter balance, risk % and stop loss in pips${needPx?' and the current price':''}</span>`;return}
-  const pv=pipVal(pair,px),risk=b*r/100,lots=Math.floor(risk/(pips*pv)*100)/100;
-  $('cOut').innerHTML=`<b>${esc(fmt(lots,2))} lots</b><br><span class="mute">Risking ${esc(money(risk))} over ${esc(fmt(pips,1))} pips · 1 pip = ${esc(money(pv))} per lot, ${esc(money(pv*lots))} at ${esc(fmt(lots,2))} lot</span>`}
-$('cPx').addEventListener('input',calc);
+function renderCalc(){accOpts($('cAcc'),$('cAcc').value||S.set.acc,'Manual balance');const a=accById($('cAcc').value);if(document.activeElement!==$('cBal')&&!$('cBal').dataset.man)$('cBal').value=a?Math.round(accStats(a).balance*100)/100:(S.set.bal??'');if(!$('cRisk').value)$('cRisk').value=$('cMode').value==='pct'?(S.set.risk??1):'';calc()}
+function calc(){const pair=$('cIns').value.trim().toUpperCase(),needPx=/^USD[A-Z]{3}$/.test(pair),e=num($('cE').value),st=num($('cS').value);$('cPxL').hidden=!needPx||e!=null;
+  if(e!=null&&st!=null&&e!==st&&document.activeElement!==$('cSL'))$('cSL').value=+pipsBetween(pair,e,st).toFixed(1);
+  const b=num($('cBal').value),mode=$('cMode').value,r=num($('cRisk').value),pips=Math.abs(num($('cSL').value)||0),tpp=num($('cTP').value),px=needPx?(e??num($('cPx').value)):(e||1);
+  $('cRiskL').textContent=mode==='pct'?'Risk %':'Risk ($)';
+  const gp=num(S.set.goldPip)||0.1,gc=num(S.set.goldCs)||100;$('cNote').textContent=/XAU|GOLD/.test(pair)?`Gold: 1 lot = ${gc} oz, 1 pip = $${gp} move, so 1 lot = ${money(gp*gc)} per pip and 0.1 lot = ${money(gp*gc/10)} per pip. Change these in Settings if your broker differs.`:'Uses standard contract sizes. Check your platform before trading.';
+  const riskD=mode==='pct'?(b&&r?b*r/100:null):r;
+  if(!riskD||!pips||(needPx&&!px)){$('cOut').innerHTML=`<div class="lcbig" style="grid-column:1/-1"><span class="mute">Enter ${!riskD?(mode==='pct'?'balance and risk %':'the $ you want to risk'):'the stop loss in pips'}${needPx&&!px?' and the current price':''}</span></div>`;$('cQT').innerHTML='';$('cRoom').innerHTML='';return}
+  const pv=pipVal(pair,px),lots=Math.floor(riskD/(pips*pv)*100)/100,real=lots*pips*pv;
+  $('cOut').innerHTML=`<div class="lcbig"><div><b>${esc(fmt(lots,2))}</b><span>lots</span></div><button type="button" id="cCopy">Copy lot size</button></div>
+    <div><b>${esc(money(real))}</b><span>Real risk at ${esc(fmt(lots,2))} lot${b?` (${esc(fmt(real/b*100,2))}%)`:''}</span></div><div><b>${esc(money(pv*lots))}</b><span>Per pip at this lot</span></div>
+    <div><b>${esc(fmt(pips,1))}</b><span>Stop in pips (${esc(fmt(pips*pipSize(pair),pipSize(pair)<.01?5:2))} price)</span></div><div><b>${esc(money(pv))}</b><span>Per pip for 1 lot</span></div>
+    ${tpp?`<div><b class="win">+${esc(money(lots*tpp*pv))}</b><span>Profit at target (${esc(fmt(tpp,1))} pips)</span></div><div><b>1 : ${esc(fmt(tpp/pips,2))}</b><span>Risk-to-reward</span></div>`:''}`;
+  const a=accById($('cAcc').value);$('cRoom').innerHTML='';if(a&&a.type==='Funded'){const x=accStats(a),room=[x.dayLeft,x.maxLeft].filter(v=>v!=null),tight=room.length?Math.min(...room):null;
+    if(tight!=null){const mx=Math.max(0,Math.floor(tight/(pips*pv)*100)/100),bad=real>=tight;$('cRoom').innerHTML=`<div class="hint" style="border:1px solid ${bad?'var(--pink)':'var(--line)'}"><span>${esc(a.name)}: room left today <b>${esc(money(Math.max(0,tight)))}</b> · biggest lot for this stop <b>${esc(fmt(mx,2))}</b>${bad?' · <b class="loss">This lot can break your account rules</b>':''}</span></div>`}}
+  $('cQT').innerHTML=[10,20,30,50,80,100,150,200].concat(pips&&![10,20,30,50,80,100,150,200].includes(pips)?[pips]:[]).sort((x,y)=>x-y).map(sp=>{const l=Math.floor(riskD/(sp*pv)*100)/100;return `<tr class="${sp===pips?'on':''}"><td>${esc(fmt(sp,1))}</td><td>${esc(fmt(l,2))}</td><td>${esc(money(l*pv))}</td><td>${esc(money(l*sp*pv))}</td><td class="win">+${esc(money(l*sp*2*pv))}</td></tr>`}).join('')}
+['cBal','cRisk','cSL','cIns','cTP','cE','cS','cPx'].forEach(i=>$(i).addEventListener('input',calc));
+$('cBal').addEventListener('input',()=>{$('cBal').dataset.man='1'});
+$('cMode').addEventListener('input',()=>{$('cRisk').value=$('cMode').value==='pct'?(S.set.risk??1):'';calc()});
+$('cAcc').addEventListener('input',()=>{$('cBal').dataset.man='';const a=accById($('cAcc').value);$('cBal').value=a?Math.round(accStats(a).balance*100)/100:(S.set.bal??'');calc()});
+$('cSL').addEventListener('input',()=>{$('cE').value='';$('cS').value=''});
+$('cOut').addEventListener('click',async e=>{if(e.target.id!=='cCopy')return;const v=$('cOut').querySelector('.lcbig b').textContent;try{await navigator.clipboard.writeText(v);toast('Copied '+v+' lots')}catch(err){toast('Lot size: '+v)}});
 $('todayHabits').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=today();S.hlog[k]=S.hlog[k]||{};S.hlog[k][b.dataset.h]=!S.hlog[k][b.dataset.h];const wh=S.habits.find(x=>/water/i.test(x.n));if(wh&&wh.id===b.dataset.h){S.water[k]=S.hlog[k][wh.id]?8:Math.min(S.water[k]||0,7)}save();renderToday();if(S.habits.every(x=>S.hlog[k][x.id]))toast('All habits done today! 🎉')});
 $('ck').addEventListener('change',e=>{const c=e.target.dataset.c;if(c==null)return;const k=today();S.ck[k]=S.ck[k]||{};S.ck[k][c]=e.target.checked;save();renderToday()});
 $('tPlan').addEventListener('input',()=>{const k=today();S.journal[k]=Object.assign({},S.journal[k],{plan:$('tPlan').value});save()});
-['cBal','cRisk','cSL','cIns'].forEach(i=>$(i).addEventListener('input',calc));
-$('cAcc').addEventListener('input',()=>{const a=accById($('cAcc').value);if(a)$('cBal').value=Math.round(accStats(a).balance*100)/100;calc()});
 
 /* ---------- TRADES ---------- */
 let dir='Buy',editId=null,stars=0;
@@ -1182,7 +1219,7 @@ function renderReplay(){rUrls.forEach(u=>URL.revokeObjectURL(u));rUrls=[];
   const ds=[];for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(d.getDate()+i);const r=disc(dk(d));if(r)ds.push(r.s)}
   $('rSum').innerHTML=[['Net P&L',sgn(sm.net)+money(sm.net),cls(sm.net)],['Total R',sgn(sm.R)+fmt(sm.R,1)+'R',cls(sm.R)],['Trades',sm.n,''],['Win rate',sm.wr==null?'–':Math.round(sm.wr*100)+'%',''],['Plan kept',sm.plan==null?'–':Math.round(sm.plan*100)+'%',''],['Discipline',ds.length?Math.round(ds.reduce((a,b)=>a+b,0)/ds.length):'–','']].map(([l,v,c])=>`<div><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   vbars($('rDays'),[...Array(7)].map((_,i)=>{const d=new Date(s0);d.setDate(d.getDate()+i);const k=dk(d);return{l:d.toLocaleDateString(undefined,{weekday:'short'}),v:list.filter(t=>!t.bt&&t.date.slice(0,10)===k).reduce((a,t)=>a+(t.pnl||0),0)}}),v=>(v<0?'-':'+')+fmt(Math.abs(v),0));
-  const shot=(t,k)=>{const sl=SLOT[k];return `<figure><figcaption>${esc(sl.lbl)}</figcaption>${t[sl.flag]?`<button type="button" class="ph2" data-view="${esc(t.id)}" style="padding:0;border:0;min-height:0" aria-label="Open ${esc(sl.lbl)} screenshot"><span class="mute" data-k="${esc(sl.key(t.id))}" style="font-size:13px">Loading…</span></button>`:`<div class="ph2 none"><span>No screenshot</span><label class="filebtn">Add<input type="file" accept="image/*" hidden data-up="${esc(t.id)}" data-slot="${k}"></label></div>`}</figure>`};
+  const shot=(t,k)=>{const sl=SLOT[k];return `<figure><figcaption>${esc(sl.lbl)}</figcaption>${t[sl.flag]?`<button type="button" class="ph2" data-pzt="${esc(t.id)}" data-pz="${k}" data-view="${esc(t.id)}" style="padding:0;border:0;min-height:0" aria-label="Open ${esc(sl.lbl)} screenshot"><span class="mute" data-k="${esc(sl.key(t.id))}" style="font-size:13px">Loading…</span></button>`:`<div class="ph2 none" tabindex="0" data-pzt="${esc(t.id)}" data-pz="${k}"><span>No screenshot</span><span style="font-size:12px">Click here, then Ctrl+V · or</span><label class="filebtn">Add<input type="file" accept="image/*" hidden data-up="${esc(t.id)}" data-slot="${k}"></label></div>`}</figure>`};
   $('rTrades').innerHTML=list.length?list.map(t=>{const R=rOf(t),res=resOf(t);return `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><b style="font-size:18px">${esc(t.pair)} <span class="${t.dir==='Buy'?'win':'loss'}">${esc(t.dir.toUpperCase())}</span></b>${t.grade?` <span class="chip ${/A/.test(t.grade)?'gA':''}" style="font-size:12px">${esc(t.grade)}</span>`:''}${t.bt?' <span class="chip" style="font-size:12px">Backtest</span>':''}<div class="mute" style="font-size:14px">${esc(pd(t.date).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))} · ${esc(t.date.slice(11,16))} · ${esc(t.sess)} · ${esc(stratName(stratOf(t)))} · ${esc(t.setup||'No setup')}</div></div><div style="text-align:right"><b class="${cls(res)}" style="font-size:20px">${t.pnl!=null?esc(sgn(t.pnl)+money(t.pnl)):'–'}</b><div class="mute" style="font-size:13px">${R==null?'':esc(sgn(R)+fmt(R,2)+'R')}</div></div></div>
     <div class="pair">${shot(t,'a')}${shot(t,'b')}</div>
     <div class="mute" style="font-size:14px">Entry ${esc(fmt(t.entry,5))} · SL ${esc(fmt(t.sl,5))} · TP ${esc(fmt(t.tp,5))} · Exit ${esc(fmt(t.exit,5))} · ${esc(t.emo)} · Plan ${esc(t.plan==='Yes'?'followed':'broken')}${(t.mist||[]).length?` · <span class="loss">${esc(t.mist.join(', '))}</span>`:''}</div>${t.note?`<p style="white-space:pre-line;margin:8px 0 0">${esc(t.note)}</p>`:''}
@@ -1468,6 +1505,23 @@ document.querySelector('.themeSw').addEventListener('click',e=>{const b=e.target
 mqLight.addEventListener('change',()=>{if(themePick()==='auto')applyTheme(true)});
 applyTheme(false);
 
+
+/* ---------- PASTE (Ctrl+V) & DRAG-DROP SCREENSHOTS ---------- */
+let armed=null;
+function arm(el){document.querySelectorAll('.armed').forEach(x=>x.classList.remove('armed'));armed=el||null;if(el){el.classList.add('armed');const h=el.querySelector('.pzh');if(h)h.textContent='Ready: press Ctrl+V'}document.querySelectorAll('.shot:not(.armed) .pzh').forEach(h=>h.textContent='Click here, then Ctrl+V')}
+document.addEventListener('click',e=>{const z=e.target.closest('[data-pz]');if(!z||e.target.closest('label.filebtn,input,button#fDelA,button#fDelB'))return;if(z.dataset.view&&armed===z)return;arm(z)},true);
+function imgFrom(dt){if(!dt)return null;for(const it of dt.items||[])if(it.kind==='file'&&it.type.startsWith('image/'))return it.getAsFile();for(const f of dt.files||[])if(f.type.startsWith('image/'))return f;return null}
+async function putFormImg(k,f){const sl=SLOT[k];pendS[k]=await shrink(f);removed[k]=false;$(sl.prev).src=URL.createObjectURL(pendS[k]);$(sl.prev).hidden=false;$(sl.del).hidden=false;toast(`Screenshot added to ${sl.lbl}`)}
+async function placeImg(f,target){const view=location.hash.slice(1)||navOrder()[0];
+  try{if(target&&target.dataset.pzt){const t=S.trades.find(x=>x.id===target.dataset.pzt);if(!t)return;await setTradeImg(t,target.dataset.pz,f);toast(`Screenshot added to ${SLOT[target.dataset.pz].lbl}`);arm(null);renderReplay();return}
+    if(view==='trades'){const k=target&&target.dataset.pz?target.dataset.pz:($('fPrevA').hidden?'a':'b');await putFormImg(k,f);arm(null);return}
+    if(view==='replay'){toast('Click the Before or After box of a trade first, then press Ctrl+V');return}
+    location.hash='trades';setTimeout(()=>putFormImg($('fPrevA').hidden?'a':'b',f),120)}catch(err){toast('That picture could not be opened')}}
+document.addEventListener('paste',e=>{const f=imgFrom(e.clipboardData);if(!f)return;e.preventDefault();placeImg(f,armed&&armed.isConnected?armed:null)});
+document.addEventListener('dragover',e=>{const z=e.target.closest('[data-pz]');if(!z)return;e.preventDefault();z.classList.add('dropover')});
+document.addEventListener('dragleave',e=>{const z=e.target.closest('[data-pz]');if(z)z.classList.remove('dropover')});
+document.addEventListener('drop',e=>{const z=e.target.closest('[data-pz]');if(!z)return;e.preventDefault();z.classList.remove('dropover');const f=imgFrom(e.dataTransfer);if(f)placeImg(f,z)});
+
 /* ---------- SIDEBAR OPEN / CLOSE (per device) ---------- */
 function setMini(on){const app=document.querySelector('.app');app.classList.toggle('mini',on);$('navTog').setAttribute('aria-expanded',String(!on));$('navTog').setAttribute('aria-label',on?'Open sidebar':'Close sidebar');$('navTog').title=on?'Open sidebar':'Close sidebar';
   document.querySelectorAll('nav a,nav .arr').forEach(a=>{if(on)a.title=a.textContent.trim();else a.removeAttribute('title')});try{localStorage.setItem('td-navmini',on?'1':'0')}catch(e){}
@@ -1476,9 +1530,9 @@ $('navTog').onclick=()=>setMini(!document.querySelector('.app').classList.contai
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='b'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('navTog').click()}});
 
 /* ---------- ARRANGE MENU ---------- */
-const NAV_DEF=['dash','today','strategy','trades','replay','edge','plan','accounts','habits','journal','stats'];
+const NAV_DEF=['dash','today','strategy','trades','calc','replay','edge','plan','accounts','habits','journal','stats'];
 const navLinks=()=>Object.fromEntries([...document.querySelectorAll('nav a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a]));
-function navOrder(){const L=navLinks(),o=(S.set.nav||[]).filter(k=>L[k]&&k!=='settings');NAV_DEF.forEach(k=>{if(L[k]&&!o.includes(k))o.push(k)});return o}
+function navOrder(){const L=navLinks(),o=(S.set.nav||[]).filter(k=>L[k]&&k!=='settings');if(o.length&&!o.includes('calc')){const i=o.indexOf('trades');o.splice(i<0?o.length:i+1,0,'calc')}NAV_DEF.forEach(k=>{if(L[k]&&!o.includes(k))o.push(k)});return o}
 const ARR_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
 function applyNav(){const L=navLinks(),o=navOrder(),sp=document.querySelector('nav .spacer');
   o.forEach((k,i)=>{const a=L[k];sp.before(a);a.classList.toggle('x',i>=4)});L.settings.classList.add('x');
@@ -1551,7 +1605,7 @@ if(sb){
 }else{badge('Offline mode','g');$('authOut').innerHTML='<div class="mute">Sync needs an internet connection. Reopen the app when you are online.</div>'}
 
 /* ---------- ROUTER ---------- */
-const views={strategy:renderStrategy,dash:renderDash,edge:renderEdge,replay:renderReplay,today:renderToday,trades:()=>{renderTrades();riskCheck()},plan:()=>{renderPlan();renderMonth()},accounts:renderAccounts,habits:renderHabits,journal:jLoad,stats:renderStats,settings:renderSettings};
+const views={calc:renderCalc,strategy:renderStrategy,dash:renderDash,edge:renderEdge,replay:renderReplay,today:renderToday,trades:()=>{renderTrades();riskCheck()},plan:()=>{renderPlan();renderMonth()},accounts:renderAccounts,habits:renderHabits,journal:jLoad,stats:renderStats,settings:renderSettings};
 function route(){if(S.sec.app&&!appOpen){showAppLock();return}const v=(location.hash.slice(1)||navOrder()[0]);const k=views[v]?v:navOrder()[0];if(k!=='strategy')stOpen=false;
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===k));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
