@@ -108,6 +108,35 @@ body.dragging{cursor:grabbing}
 .themeSw button svg{width:16px;height:16px}
 .themeSw button[aria-pressed=true]{background:var(--sky);color:var(--onacc)}
 @media(max-width:400px){.themeSw button span{display:none}.themeSw button{padding:0 12px;min-width:44px;justify-content:center}}
+#docView{display:none}
+html.docmode .app,html.docmode .fab,html.docmode .sheet{display:none!important}
+html.docmode #docView{display:block}
+html.docmode body{background:#d4dae2;color:#111}
+.dtb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;background:#0a2540;color:#fff;font-size:14px}
+.dtb button,.dtb a{min-height:40px;border-radius:10px;border:1px solid #2c5684;background:#123a63;color:#fff;padding:0 12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.dtb .pri{background:#8fd3ff;color:#0a2540;border-color:#8fd3ff}
+.dtb label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;color:#fff;font-size:14px}.dtb input{width:18px;height:18px;min-height:0;accent-color:#8fd3ff}
+.dtb .grp{display:inline-flex;align-items:center;gap:6px;background:#0f3157;border-radius:12px;padding:3px}
+.dpage{background:#fff;color:#14202e;width:210mm;max-width:calc(100% - 24px);min-height:297mm;margin:18px auto;padding:14mm 14mm 12mm;box-shadow:0 6px 28px rgba(0,0,0,.25);font:10.5pt/1.45 "Hanken Grotesk",Arial,sans-serif;box-sizing:border-box}
+.dpage h1{font-size:22pt;line-height:1.1;margin:2px 0 0;color:#0a2540;font-weight:700}
+.dpage h2{font-size:12.5pt;margin:14px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #0a2540;color:#0a2540}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #0a2540;padding-bottom:8px}
+.dk{font-size:9.5pt;color:#4b5e75;font-weight:600}.dmeta{text-align:right;font-size:9pt;color:#4b5e75}
+.dfocus{margin:10px 0 0;font-size:12pt}.dfocus b{font-size:15pt;color:#0a6dc2}
+.dg2{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}
+.dck{list-style:none;margin:0;padding:0}.dck li{padding:4px 0;border-bottom:1px solid #e3e8ee;display:flex;gap:8px}.dck li.done{color:#6b7b8f;text-decoration:line-through}.dck .bx{font-size:12pt;line-height:1.1}
+.dt{width:100%;border-collapse:collapse;font-size:9.5pt}.dt th,.dt td{border:1px solid #b9c4d1;padding:4px 6px;text-align:left;vertical-align:top}.dt th{background:#eef3f9;font-weight:700}
+.dt td.c{text-align:center}.dt td.r{text-align:right}
+.pb{height:7px;background:#e3e8ee;border-radius:4px;overflow:hidden;min-width:60px}.pb b{display:block;height:100%;background:#0a6dc2}.pb b.lim{background:#cc2f5b}.pb b.ok{background:#94600a}
+.dnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dnums div{border:1px solid #b9c4d1;border-radius:6px;padding:5px 7px}.dnums b{display:block;font-size:13pt}.dnums span{font-size:8.5pt;color:#4b5e75}
+.pos{color:#0a6dc2}.neg{color:#cc2f5b}
+.dsched td{width:14.28%;height:62px;font-size:8.5pt}.dsched .tm{font-weight:700}
+.dbox{border:1px solid #b9c4d1;border-radius:6px;min-height:28mm;padding:6px 8px;white-space:pre-line}
+.dbox.lines{background:repeating-linear-gradient(#fff 0 23px,#cfd8e3 23px 24px)}
+.dcal td{height:46px;width:14.28%;font-size:8.5pt;vertical-align:top}.dcal td b{display:block;text-align:right;font-size:9.5pt}
+.dfoot{margin-top:12px;font-size:8pt;color:#6b7b8f;display:flex;justify-content:space-between}
+@media(max-width:760px){.dpage{padding:18px 14px;min-height:0}.dg2{grid-template-columns:1fr}.dnums{grid-template-columns:repeat(2,1fr)}.dsched,.dcal{font-size:7.5pt}}
+@media print{@page{size:A4;margin:10mm}html.docmode body{background:#fff}.dtb{display:none!important}.dpage{box-shadow:none;margin:0;width:auto;max-width:none;min-height:0;padding:0}.dpage+.dpage{break-before:page}.dt,.dnums div,.dbox{break-inside:avoid}.dpage{font-size:9.5pt}.dpage h1{font-size:19pt}.dpage h2{margin:8px 0 4px;font-size:11.5pt}.dt th,.dt td{padding:2.5px 5px}.dsched td{height:44px}.dbox{min-height:20mm}.dnums{gap:4px}.dnums div{padding:3px 6px}.dnums b{font-size:11.5pt}.dfocus{margin-top:6px}.dck li{padding:2px 0}.dcal td{height:40px}.dfoot{margin-top:6px}}
 .fab{display:none;position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--sky);color:var(--onacc);place-items:center;font-size:32px;font-weight:300;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:19}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
 .sheet[hidden]{display:none}
@@ -467,8 +496,9 @@ section[data-v].on{display:block}
 .pair .ph2 .filebtn{min-height:38px;font-size:13px;padding:0 12px}
 </style>
 <section data-v="dash">
-<div class="ph"><h1>Dashboard</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="dbStrat" style="width:auto" aria-label="Strategy"></select><select id="dbAcc" style="width:auto" aria-label="Account"></select><select id="dbPer" style="width:auto" aria-label="Period"><option value="all">All time</option><option value="90">Last 90 days</option><option value="month">This month</option><option value="week">This week</option></select></div></div>
+<div class="ph"><h1>Dashboard</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="docbtn" data-opendoc style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Plan document ↗</button><select id="dbStrat" style="width:auto" aria-label="Strategy"></select><select id="dbAcc" style="width:auto" aria-label="Account"></select><select id="dbPer" style="width:auto" aria-label="Period"><option value="all">All time</option><option value="90">Last 90 days</option><option value="month">This month</option><option value="week">This week</option></select></div></div>
 <div class="card"><div class="kp" id="dbK" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div></div>
+<div class="grid g2" id="dbPlans" style="margin-top:16px"><div class="card" id="dbWeek"></div><div class="card" id="dbMonth"></div></div>
 <div class="grid g2" style="margin-top:16px">
 <div class="card"><h2 style="font-size:20px">Equity &amp; drawdown</h2><svg id="dbEq" style="width:100%;height:190px;display:block;margin-top:8px" role="img" aria-label="Equity curve"></svg><div class="mute" style="font-size:13px;margin-top:6px" id="dbDDt"></div><svg id="dbDD" style="width:100%;height:70px;display:block" role="img" aria-label="Drawdown from peak"></svg></div>
 <div class="card"><h2 style="font-size:20px;margin-bottom:10px">Monthly P&amp;L</h2><div class="vbars" id="dbMon"></div></div>
@@ -516,7 +546,7 @@ section[data-v].on{display:block}
 .xb{min-height:32px;padding:0 8px;margin-left:auto;background:none;border:0;color:var(--mute);font-size:18px}
 </style>
 <section data-v="plan">
-<div class="ph"><h1>Weekly plan</h1><div style="display:flex;gap:8px"><button id="pPrev" aria-label="Previous week">‹</button><span class="chip" id="pWeek" style="padding:10px 14px"></span><button id="pNext" aria-label="Next week">›</button></div></div>
+<div class="ph"><h1>Weekly plan</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-opendoc style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Plan document ↗</button><button id="pPrev" aria-label="Previous week">‹</button><span class="chip" id="pWeek" style="padding:10px 14px"></span><button id="pNext" aria-label="Next week">›</button></div></div>
 <div class="grid g2">
 <div class="card"><label>Focus word for the week<input id="pFocus" placeholder="e.g. Patience"></label>
 <h2 style="font-size:20px;margin:16px 0 0">Goals this week</h2><div class="ml" id="pGoals"></div>
@@ -737,6 +767,7 @@ section[data-v].on{display:block}
 <p class="mute" style="font-size:14px;margin:4px 0 10px">Drag ≡ to move a page, or use the arrows. The top page opens when you start the app. On your phone, the first 4 sit in the bottom bar.</p>
 <ol id="arrList" class="arrlist"></ol>
 <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="primary" id="arrDone" style="flex:1">Done</button><button type="button" id="arrReset">Reset</button></div></div></div>
+<div id="docView"></div>
 <div class="lock" id="appLock" hidden role="dialog" aria-label="App locked"><div class="card"><svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--brandbg)"/><path d="M14 44l10-10 8 6 18-20" fill="none" style="stroke:var(--sky)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h2 style="font-size:24px;margin-top:10px">Trader Desk is locked</h2><form id="appLockF" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"><input id="appLockPw" type="password" autocomplete="current-password" aria-label="App password" placeholder="Password"><button class="primary" type="submit">Unlock</button></form>
 <div id="appLockMsg" class="loss" style="min-height:22px;margin-top:8px" role="status"></div><button type="button" class="linkbtn" data-forgot="app">Forgot password?</button><div id="forgotBox" hidden style="text-align:left;margin-top:8px"></div></div></div>
@@ -1156,7 +1187,7 @@ function lineChart(svg,ys,H,zero){H=svg.clientHeight||H;const W=svg.clientWidth|
   svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="${K('line')}" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(ys.length-1)}" cy="${Y(end)}" r="4" fill="${col}"/><text x="${W-p}" y="${Math.max(14,Y(end)-8)}" fill="${col}" font-size="12" font-weight="700" text-anchor="end">${esc(sgn(end)+fmt(end,2))}${zero||''}</text>`}
 function inDb(t){const v=$('dbPer').value;if(v==='all')return true;if(v==='90'){const d=new Date();d.setDate(d.getDate()-90);return pd(t.date)>=d}return inPer(t,v)}
 function streaks(list){let cw=0,cl=0,bw=0,bl=0,cur=0;list.forEach(t=>{const r=resOf(t);if(r>0){cw++;cl=0;bw=Math.max(bw,cw);cur=cw}else if(r<0){cl++;cw=0;bl=Math.max(bl,cl);cur=-cl}});return{bw,bl,cur}}
-function renderDash(){accOpts($('dbAcc'),$('dbAcc').value,'All accounts',true);stratOpts($('dbStrat'),$('dbStrat').value,true);
+function renderDash(){dashPlans();accOpts($('dbAcc'),$('dbAcc').value,'All accounts',true);stratOpts($('dbStrat'),$('dbStrat').value,true);
   const list=LT().filter(t=>inDb(t)&&accOk(t,$('dbAcc').value)&&stratOk(t,$('dbStrat').value)).sort((a,b)=>a.date<b.date?-1:1),s=summary(list),pn=list.filter(t=>t.pnl!=null);
   const wins=pn.filter(t=>t.pnl>0),loss=pn.filter(t=>t.pnl<0),aw=wins.length?wins.reduce((a,t)=>a+t.pnl,0)/wins.length:null,al=loss.length?loss.reduce((a,t)=>a+t.pnl,0)/loss.length:null;
   let c=0,pk=0,mdd=0;const dd=[0];pn.forEach(t=>{c+=t.pnl;pk=Math.max(pk,c);mdd=Math.max(mdd,pk-c);dd.push(-(pk-c))});
@@ -1522,6 +1553,72 @@ document.addEventListener('dragover',e=>{const z=e.target.closest('[data-pz]');i
 document.addEventListener('dragleave',e=>{const z=e.target.closest('[data-pz]');if(z)z.classList.remove('dropover')});
 document.addEventListener('drop',e=>{const z=e.target.closest('[data-pz]');if(!z)return;e.preventDefault();z.classList.remove('dropover');const f=imgFrom(e.dataTransfer);if(f)placeImg(f,z)});
 
+
+/* ---------- PLAN ON DASHBOARD + PRINTABLE PLAN DOCUMENT ---------- */
+function weekRows(wk){const p=S.plans[wk]||{},t=p.t||{},w=weekData(wk),R=[];
+  if(num(t.pnl))R.push(['Profit',money(num(t.pnl)),money(w.s.net),w.s.net/num(t.pnl),0]);
+  if(num(t.r))R.push(['R',fmt(num(t.r),1)+'R',fmt(w.s.R,1)+'R',w.s.R/num(t.r),0]);
+  if(num(t.max))R.push(['Max trades',String(num(t.max)),String(w.s.n),w.s.n/num(t.max),1]);
+  if(num(t.wr))R.push(['Win rate',num(t.wr)+'%',w.s.wr==null?'–':Math.round(w.s.wr*100)+'%',(w.s.wr||0)*100/num(t.wr),0]);
+  if(num(t.hab))R.push(['Habits',num(t.hab)+'%',w.hp==null?'–':Math.round(w.hp*100)+'%',(w.hp||0)*100/num(t.hab),0]);
+  if(num(t.j))R.push(['Journal days',String(num(t.j)),String(w.jd),w.jd/num(t.j),0]);return R}
+function monthData(m){const k=ymOf(m),M=S.months[k]||{goals:[],t:{}},e=new Date(m.getFullYear(),m.getMonth()+1,1),tr=LT().filter(t=>{const d=pd(t.date);return d>=m&&d<e}),s=summary(tr),ds=[];
+  for(let d=new Date(m);d<e&&dk(d)<=today();d.setDate(d.getDate()+1)){const r=disc(dk(d));if(r)ds.push(r.s)}return{k,M,e,tr,s,da:ds.length?Math.round(ds.reduce((a,b)=>a+b,0)/ds.length):null}}
+function monthRows(m){const{M,s,da}=monthData(m),T=M.t||{},R=[];
+  if(num(T.pnl))R.push(['Profit',money(num(T.pnl)),money(s.net),s.net/num(T.pnl),0]);
+  if(num(T.wr))R.push(['Win rate',num(T.wr)+'%',s.wr==null?'–':Math.round(s.wr*100)+'%',(s.wr||0)*100/num(T.wr),0]);
+  if(num(T.max))R.push(['Max trades',String(num(T.max)),String(s.n),s.n/num(T.max),1]);
+  if(num(T.dis))R.push(['Avg discipline',String(num(T.dis)),da==null?'–':String(da),(da||0)/num(T.dis),0]);return R}
+const rowsMeters=R=>R.map(([l,g,a,v,lim])=>meter(l,v,`${a} / ${g}`,lim?risk(v):v>=1?'var(--gold)':'var(--sky)')).join('');
+const sortTm=l=>(l||[]).slice().sort((a,b)=>(a.tm||'99')<(b.tm||'99')?-1:1);
+function dashPlans(){const ws=weekStart(new Date()),wk=dk(ws),we=new Date(ws);we.setDate(we.getDate()+6);const P=S.plans[wk]||{goals:[]},n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),1),{k:mk,M}=monthData(m0),di=(n.getDay()+6)%7,its=sortTm((S.sched[wk]||{})[di]);
+  const goals=(L,attr)=>(L||[]).length?L.map(g=>`<label class="it ${g.done?'done':''}"><input type="checkbox" ${attr}="${esc(g.id)}" ${g.done?'checked':''}><span>${esc(g.t)}</span></label>`).join(''):'<div class="mute" style="font-size:14px">No goals yet.</div>';
+  const head=(t,chip)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-size:20px">${esc(t)}</h2><span style="display:flex;gap:6px"><span class="chip">${esc(chip)}</span><a href="#plan" class="chip" style="text-decoration:none">Edit</a></span></div>`;
+  const wr=weekRows(wk),mr=monthRows(m0);
+  $('dbWeek').innerHTML=head("This week's plan",`${ws.toLocaleDateString(undefined,{day:'numeric',month:'short'})} – ${we.toLocaleDateString(undefined,{day:'numeric',month:'short'})}`)+(P.focus?`<div style="margin-top:8px">Focus: <b style="color:var(--gold);font-size:18px">${esc(P.focus)}</b></div>`:'')+
+    `<div class="mute" style="font-size:13px;margin-top:10px">Goals</div><div class="ml">${goals(P.goals,'data-dwg')}</div>`+(wr.length?`<div class="mute" style="font-size:13px;margin-top:12px">Targets</div><div class="ml" style="gap:10px">${rowsMeters(wr)}</div>`:'<div class="mute" style="font-size:14px;margin-top:10px">Set weekly targets in Plan.</div>')+
+    `<div class="mute" style="font-size:13px;margin-top:12px">Today's schedule</div><div class="ml">${its.length?its.map(x=>`<div class="it ${x.done?'done':''}"><span class="tm">${esc(x.tm||'')}</span><span>${esc(x.t)}</span></div>`).join(''):'<div class="mute" style="font-size:14px">Nothing planned today.</div>'}</div>`;
+  $('dbMonth').innerHTML=head("This month's plan",m0.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+`<div class="mute" style="font-size:13px;margin-top:10px">Goals</div><div class="ml">${goals(M.goals,'data-dmg2')}</div>`+(mr.length?`<div class="mute" style="font-size:13px;margin-top:12px">Targets</div><div class="ml" style="gap:10px">${rowsMeters(mr)}</div>`:'<div class="mute" style="font-size:14px;margin-top:10px">Set monthly targets in Plan.</div>')+
+    (M.review?`<div class="mute" style="font-size:13px;margin-top:12px">Review notes</div><p style="margin:4px 0 0;white-space:pre-line">${esc(M.review)}</p>`:'')}
+$('dbPlans').addEventListener('change',e=>{const w=e.target.dataset.dwg,m=e.target.dataset.dmg2;if(w){const wk=dk(weekStart(new Date())),g=((S.plans[wk]||{}).goals||[]).find(x=>x.id===w);if(g){g.done=e.target.checked;save();renderDash()}}
+  if(m){const n=new Date(),k=ymOf(new Date(n.getFullYear(),n.getMonth(),1)),g=((S.months[k]||{}).goals||[]).find(x=>x.id===m);if(g){g.done=e.target.checked;save();renderDash()}}});
+/* document window */
+const isDoc=()=>location.hash.startsWith('#doc');
+let dW=0,dM=0,dShowW=true,dShowM=true;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-opendoc]'))return;const u=location.href.split('#')[0]+'#doc';let w=null;try{w=window.open(u,'traderdesk-plan','popup=yes,width=980,height=1100')}catch(err){}if(!w)location.hash='doc';else toast('Plan document opened in a new window')});
+function bx(on){return on?'☑':'☐'}
+function pbar(v,lim){return `<div class="pb"><b class="${lim?(v>=1?'lim':''):(v>=1?'ok':'')}" style="width:${Math.max(0,Math.min(100,(v||0)*100)).toFixed(0)}%"></b></div>`}
+function dTargets(R){return R.length?`<table class="dt"><tr><th>Target</th><th>Goal</th><th>Actual</th><th style="width:30%">Progress</th></tr>${R.map(([l,g,a,v,lim])=>`<tr><td>${esc(l)}</td><td class="r">${esc(g)}</td><td class="r"><b>${esc(a)}</b></td><td>${pbar(v,lim)}</td></tr>`).join('')}</table>`:'<div class="dbox lines" style="min-height:22mm"></div>'}
+function dGoals(L){return (L||[]).length?`<ul class="dck">${L.map(g=>`<li class="${g.done?'done':''}"><span class="bx">${bx(g.done)}</span><span>${esc(g.t)}</span></li>`).join('')}</ul>`:`<ul class="dck">${'<li><span class="bx">☐</span><span>&nbsp;</span></li>'.repeat(3)}</ul>`}
+const nb=(l,v,c)=>`<div><b class="${c||''}">${esc(v)}</b><span>${esc(l)}</span></div>`,pc=v=>v>0?'pos':v<0?'neg':'';
+function docWeek(){const ws=weekStart(new Date());ws.setDate(ws.getDate()+dW*7);const wk=dk(ws),we=new Date(ws);we.setDate(we.getDate()+6);const P=S.plans[wk]||{goals:[]},w=weekData(wk),sc=S.sched[wk]||{},days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
+  const ds=days.map(d=>disc(dk(d))).filter(Boolean).map(r=>r.s),da=ds.length?Math.round(ds.reduce((a,b)=>a+b,0)/ds.length):null,s=w.s;
+  return `<article class="dpage"><header class="dh"><div><div class="dk">Trader Desk · Weekly plan${S.set.name?' · '+esc(S.set.name):''}</div><h1>${esc(ws.toLocaleDateString(undefined,{day:'numeric',month:'short'}))} – ${esc(we.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</h1></div><div class="dmeta">Strategy: ${esc(ST().name)}<br>Updated ${esc(new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></header>
+   <div class="dfocus">Focus word: ${P.focus?`<b>${esc(P.focus)}</b>`:'______________________'}</div>
+   <div class="dg2"><div><h2>Goals this week</h2>${dGoals(P.goals)}</div><div><h2>Targets</h2>${dTargets(weekRows(wk))}</div></div>
+   <h2>Week in numbers</h2><div class="dnums">${nb('Net P&L',sgn(s.net)+money(s.net),pc(s.net))}${nb('Total R',sgn(s.R)+fmt(s.R,1)+'R',pc(s.R))}${nb('Trades',s.n)}${nb('Win rate',s.wr==null?'–':Math.round(s.wr*100)+'%')}${nb('Plan kept',s.plan==null?'–':Math.round(s.plan*100)+'%')}${nb('Habits',w.hp==null?'–':Math.round(w.hp*100)+'%')}${nb('Discipline',da??'–')}${nb('Journal days',w.jd)}</div>
+   <h2>Personal schedule</h2><table class="dt dsched"><tr>${days.map(d=>`<th>${esc(d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr><tr>${days.map((d,i)=>`<td>${sortTm(sc[i]).map(x=>`<div>${bx(x.done)} <span class="tm">${esc(x.tm||'')}</span> ${esc(x.t)}</div>`).join('')}</td>`).join('')}</tr></table>
+   <h2>Habits</h2><table class="dt"><tr><th>Habit</th>${days.map(d=>`<th class="c" style="text-align:center">${esc(d.toLocaleDateString(undefined,{weekday:'narrow'}))}</th>`).join('')}<th>Done</th></tr>${S.habits.map(h=>{let c=0;return `<tr><td>${esc(h.n)}</td>${days.map(d=>{const on=!!(S.hlog[dk(d)]||{})[h.id];if(on)c++;return `<td class="c" style="text-align:center">${on?'✓':''}</td>`}).join('')}<td class="r">${c}/7</td></tr>`}).join('')}</table>
+   <h2>Weekend review</h2><div class="dbox ${P.review?'':'lines'}">${esc(P.review||'')}</div>
+   <div class="dfoot"><span>Plan the trade. Trade the plan.</span><span>Weekly plan</span></div></article>`}
+function docMonth(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth()+dM,1),{M,e,tr,s,da}=monthData(m),by={};tr.forEach(t=>{const k=t.date.slice(0,10);by[k]=(by[k]||0)+(t.pnl||0)});
+  const vals=Object.values(by),g=vals.filter(v=>v>=0).length,r=vals.filter(v=>v<0).length,lead=(m.getDay()+6)%7,dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),cells=[...Array(lead)].map(()=>'<td></td>');
+  for(let i=1;i<=dim;i++){const k=dk(new Date(m.getFullYear(),m.getMonth(),i)),v=by[k];cells.push(`<td style="${v==null?'':v>=0?'background:#e6f1fb':'background:#fbe9ef'}">${i}${v!=null?`<b class="${pc(v)}">${esc((v>=0?'+':'-')+fmt(Math.abs(v),0))}</b>`:''}</td>`)}
+  while(cells.length%7)cells.push('<td></td>');const rows=[];for(let i=0;i<cells.length;i+=7)rows.push('<tr>'+cells.slice(i,i+7).join('')+'</tr>');
+  return `<article class="dpage"><header class="dh"><div><div class="dk">Trader Desk · Monthly plan${S.set.name?' · '+esc(S.set.name):''}</div><h1>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h1></div><div class="dmeta">Updated ${esc(new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></header>
+   <div class="dg2"><div><h2>Goals this month</h2>${dGoals(M.goals)}</div><div><h2>Targets</h2>${dTargets(monthRows(m))}</div></div>
+   <h2>Month in numbers</h2><div class="dnums">${nb('Net P&L',sgn(s.net)+money(s.net),pc(s.net))}${nb('Total R',sgn(s.R)+fmt(s.R,1)+'R',pc(s.R))}${nb('Trades',s.n)}${nb('Win rate',s.wr==null?'–':Math.round(s.wr*100)+'%')}${nb('Green days',g,'pos')}${nb('Red days',r,r?'neg':'')}${nb('Avg discipline',da??'–')}${nb('Goals done',`${(M.goals||[]).filter(x=>x.done).length}/${(M.goals||[]).length}`)}</div>
+   <h2>P&amp;L calendar</h2><table class="dt dcal"><tr>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th>${d}</th>`).join('')}</tr>${rows.join('')}</table>
+   <h2>Monthly review</h2><div class="dbox ${M.review?'':'lines'}" style="min-height:40mm">${esc(M.review||'')}</div>
+   <div class="dfoot"><span>Discipline · Patience · Consistency</span><span>Monthly plan</span></div></article>`}
+function renderDoc(){document.documentElement.classList.add('docmode');document.title='Plan document · Trader Desk';const ws=weekStart(new Date());ws.setDate(ws.getDate()+dW*7);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth()+dM,1);
+  $('docView').innerHTML=`<div class="dtb" role="toolbar" aria-label="Document controls"><span class="grp"><button type="button" data-dd="w-1" aria-label="Previous week">‹</button><span>Week of ${esc(ws.toLocaleDateString(undefined,{day:'numeric',month:'short'}))}</span><button type="button" data-dd="w1" aria-label="Next week">›</button></span>
+    <span class="grp"><button type="button" data-dd="m-1" aria-label="Previous month">‹</button><span>${esc(m.toLocaleDateString(undefined,{month:'short',year:'numeric'}))}</span><button type="button" data-dd="m1" aria-label="Next month">›</button></span>
+    <label><input type="checkbox" data-ds="w" ${dShowW?'checked':''}> Weekly</label><label><input type="checkbox" data-ds="m" ${dShowM?'checked':''}> Monthly</label>
+    <button type="button" class="pri" data-dprint>Print / Save as PDF</button><a href="#dash">Back to app</a></div>${dShowW?docWeek():''}${dShowM?docMonth():''}${!dShowW&&!dShowM?'<p style="text-align:center;margin:40px">Tick Weekly or Monthly above.</p>':''}`}
+$('docView').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(b){const v=b.dataset.dd;if(v[0]==='w')dW+=+v.slice(1);else dM+=+v.slice(1);renderDoc()}if(e.target.closest('[data-dprint]'))window.print()});
+$('docView').addEventListener('change',e=>{const k=e.target.dataset.ds;if(!k)return;if(k==='w')dShowW=e.target.checked;else dShowM=e.target.checked;renderDoc()});
+
 /* ---------- SIDEBAR OPEN / CLOSE (per device) ---------- */
 function setMini(on){const app=document.querySelector('.app');app.classList.toggle('mini',on);$('navTog').setAttribute('aria-expanded',String(!on));$('navTog').setAttribute('aria-label',on?'Open sidebar':'Close sidebar');$('navTog').title=on?'Open sidebar':'Close sidebar';
   document.querySelectorAll('nav a,nav .arr').forEach(a=>{if(on)a.title=a.textContent.trim();else a.removeAttribute('title')});try{localStorage.setItem('td-navmini',on?'1':'0')}catch(e){}
@@ -1606,7 +1703,7 @@ if(sb){
 
 /* ---------- ROUTER ---------- */
 const views={calc:renderCalc,strategy:renderStrategy,dash:renderDash,edge:renderEdge,replay:renderReplay,today:renderToday,trades:()=>{renderTrades();riskCheck()},plan:()=>{renderPlan();renderMonth()},accounts:renderAccounts,habits:renderHabits,journal:jLoad,stats:renderStats,settings:renderSettings};
-function route(){if(S.sec.app&&!appOpen){showAppLock();return}const v=(location.hash.slice(1)||navOrder()[0]);const k=views[v]?v:navOrder()[0];if(k!=='strategy')stOpen=false;
+function route(){if(S.sec.app&&!appOpen){showAppLock();return}if(isDoc()){renderDoc();return}if(document.documentElement.classList.contains('docmode')){document.documentElement.classList.remove('docmode');document.title='Trader Desk'}const v=(location.hash.slice(1)||navOrder()[0]);const k=views[v]?v:navOrder()[0];if(k!=='strategy')stOpen=false;
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===k));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(innerWidth>760){const cur=document.querySelector('nav a[aria-current=page]');cur&&cur.scrollIntoView({block:'nearest'})}
